@@ -2,9 +2,10 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import menu from "./delivery-menu.json";
 import ProductDetailsDrawer from "./ProductDetailsDrawer";
+import { readDeliveryLastGood, resolveDeliveryCatalog, writeDeliveryLastGood, type DeliveryCatalogProduct, type DeliveryMenuSnapshot } from "./deliveryCatalog";
 
 type Option = { key: string; label: string; price: number; regularPrice?: number };
 type MemberOffer = { kind: "prime_time"; title: string; price: number; weight: string; bonus: string; label: string };
@@ -89,18 +90,29 @@ function ProductPricing({ product }: { product: Product }) {
   );
 }
 
-export default function Catalog() {
-  const [products, setProducts] = useState<Product[]>(bundledProducts);
+export default function Catalog({ initialProducts }: { initialProducts?: DeliveryCatalogProduct[] }) {
+  const [products, setProducts] = useState<Product[]>(initialProducts && initialProducts.length > 0 ? initialProducts as Product[] : bundledProducts);
+  const baselineRef = useRef(products);
   const [activeTier, setActiveTier] = useState<TierFilter>("ALL");
   const [search, setSearch] = useState("");
   const [selectedProduct,setSelectedProduct]=useState<Product|null>(null);
   const closeDetails=useCallback(()=>setSelectedProduct(null),[]);
   useEffect(() => {
     const controller = new AbortController();
+    const snapshot: DeliveryMenuSnapshot<Product> = { products: bundledProducts, importedAt: "" };
+    const apply = (status: number, data: Record<string, unknown> | null) => {
+      const saved = (readDeliveryLastGood() as DeliveryMenuSnapshot<Product> | null) ?? { products: baselineRef.current, importedAt: "" };
+      const decided = resolveDeliveryCatalog({ status, data, saved, snapshot });
+      writeDeliveryLastGood(decided.saved);
+      setProducts(decided.menu.products);
+    };
     fetch("https://milestone-1-demo.vercel.app/api/catalog?store=P60", { signal: controller.signal })
-      .then((response) => response.ok ? response.json() : Promise.reject())
-      .then((payload) => { if (Array.isArray(payload.products) && payload.products.length >= 50 && payload.products.every((product:Product)=>product.publicProductId&&product.tier&&Array.isArray(product.images))) setProducts(payload.products); })
-      .catch(() => {});
+      .then(async (response) => {
+        let data: Record<string, unknown> | null = null;
+        try { data = JSON.parse(await response.text()) as Record<string, unknown>; } catch { data = null; }
+        if (!controller.signal.aborted) apply(response.status, data);
+      })
+      .catch(() => { if (!controller.signal.aborted) apply(0, null); });
     return () => controller.abort();
   }, []);
   const filtered = useMemo(() => products.filter((product) => {

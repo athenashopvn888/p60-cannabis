@@ -4,6 +4,7 @@ import P60WebChat from "./P60WebChat";
 import menu from "./delivery-menu.json";
 import NearMeFaq from "../components/NearMeFaq";
 import nearMeFaq from "../lib/nearMeFaq.json";
+import { getDeliveryCatalog } from "./getDeliveryCatalog";
 
 export const metadata: Metadata = {
   title: { absolute: "Weed Delivery York | P60 Cannabis" },
@@ -13,7 +14,8 @@ export const metadata: Metadata = {
   },
 };
 
-export default function DeliveryPage() {
+export default async function DeliveryPage() {
+  const catalog = await getDeliveryCatalog();
   const webPageData = {
     "@context": "https://schema.org",
     "@type": "WebPage",
@@ -87,7 +89,7 @@ export default function DeliveryPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify([webPageData, breadcrumbData, collectionPageData, deliveryServiceData]).replace(/</g, "\\u003c") }}
       />
-      <DeliveryCatalog />
+      <DeliveryCatalog initialProducts={catalog.products} />
       <P60WebChat />
       <NearMeFaq id="delivery-near-me" q={nearMeFaq.delivery!.q} a={nearMeFaq.delivery!.a} />
     </>
