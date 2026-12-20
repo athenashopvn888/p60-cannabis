@@ -39,6 +39,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${BASE}/guides`, lastModified: now, changeFrequency: "weekly", priority: 0.8 },
     { url: `${BASE}/resources/fresh-frozen-vs-cured-cannabis`, lastModified: "2026-10-28", changeFrequency: "monthly", priority: 0.7 },
     { url: `${BASE}/resources/how-to-use-a-bong`, lastModified: "2026-11-05", changeFrequency: "monthly", priority: 0.7 },
+    { url: `${BASE}/resources/rosin-terms-glossary-weston-road`, lastModified: "2026-12-20", changeFrequency: "monthly", priority: 0.7 },
   ];
 
   /* Tier pages */
