@@ -11,6 +11,6 @@ export const metadata: Metadata = {
 
 export default function MenuPage() {
   const store = lockedStore();
-  if (!store || store.code === "PNY01") return <MenuApp />;
+  if (!store || store.code === "PNY01") return <MenuApp menuApi="/api/store-menu" label="P60" />;
   return <MenuApp menuApi="/api/menu" label={store.label} />;
 }
