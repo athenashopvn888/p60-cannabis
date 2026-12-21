@@ -1,5 +1,5 @@
 import { allFlowers, allItems, type FlowerProduct, type ItemProduct } from "./products";
-import { getTvData } from "./tvStock";
+import { getTvData } from "./fullPos";
 
 export interface WebMenuData {
   flowers: FlowerProduct[];
@@ -11,7 +11,7 @@ export interface WebMenuData {
 /**
  * Resolve the public web menu through the same store-scoped loader used by
  * /tv and /tv2. The shared loader owns live-feed validation, post-processing,
- * caching, and the safe static fallback.
+ * caching, and a bounded POS fallback.
  */
 export async function getWebMenuData(): Promise<WebMenuData> {
   const [flowersResult, itemsResult] = await Promise.all([

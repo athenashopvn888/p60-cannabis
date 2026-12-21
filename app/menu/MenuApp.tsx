@@ -51,6 +51,7 @@ export default function MenuApp({
   label?: string;
   previewMenu?: Menu;
 } = {}) {
+  const displayOnly = menuApi === "/api/store-menu";
   const [menu, setMenu] = useState<Menu | null>(previewMenu ?? null);
   const [cart, setCart] = useState<Record<string, number>>({});
   const [ticket, setTicket] = useState<{ code: string; total_cents: number; expires_at: string } | null>(null);
@@ -69,7 +70,7 @@ export default function MenuApp({
         .then((response) => response.json())
         .then((data: Menu) => {
           if (!stop) setMenu(data);
-        });
+        }).catch(() => { if (!stop && displayOnly) setMenu(null); });
     };
     load();
     const timer = window.setInterval(load, 20000);
@@ -77,7 +78,7 @@ export default function MenuApp({
       stop = true;
       window.clearInterval(timer);
     };
-  }, [menuApi, previewMenu]);
+  }, [menuApi, previewMenu, displayOnly]);
 
   const items = menu?.items ?? [];
   const categories = useMemo(
@@ -159,7 +160,7 @@ export default function MenuApp({
       {menu?.demo ? <div className={styles.demo}>{menu.demo_label}</div> : null}
       <header className={styles.header}>
         <div className={styles.headerRow}>
-          <h1>{label} order</h1>
+          <h1>{label} {displayOnly ? "menu" : "order"}</h1>
           <div className={styles.toggle} role="group" aria-label="Menu layout">
             <button type="button" aria-pressed={layout === "grid"} className={layout === "grid" ? styles.toggleOn : styles.toggleOff} onClick={() => chooseLayout("grid")}>Grid</button>
             <button type="button" aria-pressed={layout === "list"} className={layout === "list" ? styles.toggleOn : styles.toggleOff} onClick={() => chooseLayout("list")}>List</button>
@@ -207,7 +208,7 @@ export default function MenuApp({
           }
           const item = block.item;
           const qty = cart[item.sku] ?? 0;
-          const priceText = menuPriceText(item);
+          const priceText = displayOnly ? formatMoney(item.price_cents) : menuPriceText(item);
           const unit = priceText === "2 for $5" || !item.unit_label ? "" : ` ${item.unit_label}`;
           if (layout === "list") {
             return (
@@ -217,7 +218,7 @@ export default function MenuApp({
                   <div className={styles.price}>{priceText}{unit}</div>
                   {item.carton_note ? <div className={styles.note}>{item.carton_note}</div> : null}
                 </div>
-                <div className={styles.compact}>
+                <div hidden={displayOnly} style={displayOnly ? { display: "none" } : undefined} className={styles.compact}>
                   <button type="button" aria-label={`Decrease ${item.name}`} disabled={qty === 0} onClick={() => setCart({ ...cart, [item.sku]: qty - 1 })}>−</button>
                   <strong>{qty}</strong>
                   <button type="button" aria-label={`Increase ${item.name}`} data-add={item.sku} disabled={!menu?.ordering || qty >= 20} onClick={() => setCart({ ...cart, [item.sku]: qty + 1 })}>+</button>
@@ -232,7 +233,7 @@ export default function MenuApp({
               <div className={styles.price}>{priceText}{unit}</div>
               {item.carton_note ? <div className={styles.note}>{item.carton_note}</div> : null}
               <span className={styles.available}>{item.availability}</span>
-              <div className={styles.stepper}>
+              <div hidden={displayOnly} style={displayOnly ? { display: "none" } : undefined} className={styles.stepper}>
                 <button type="button" aria-label={`Decrease ${item.name}`} disabled={qty === 0} onClick={() => setCart({ ...cart, [item.sku]: qty - 1 })}>−</button>
                 <strong>{qty}</strong>
                 <button type="button" aria-label={`Increase ${item.name}`} data-add={item.sku} disabled={!menu?.ordering || qty >= 20} onClick={() => setCart({ ...cart, [item.sku]: qty + 1 })}>+</button>
@@ -241,7 +242,7 @@ export default function MenuApp({
           );
         })}
       </section>
-      <footer className={styles.footer}>
+      {!displayOnly && <footer className={styles.footer}>
         <div>
           <strong>{formatMoney(total)}</strong>
           {error ? <div className={styles.note}>{error}</div> : null}
@@ -250,7 +251,7 @@ export default function MenuApp({
         <button className={styles.order} type="button" disabled={!menu?.ordering || lines.length === 0 || busy} onClick={() => void place()}>
           Place order
         </button>
-      </footer>
+      </footer>}
     </main>
   );
 }

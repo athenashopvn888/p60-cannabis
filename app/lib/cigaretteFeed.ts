@@ -10,7 +10,7 @@ import {
 } from "./cigDecision";
 import { allFlowers, allItems, type ItemProduct } from "./products";
 import { cigaretteEnvHardOff, SHOW_CIGARETTES } from "./siteConfig";
-import { getCigaretteDataset } from "./tvStock";
+import { getCigaretteDataset } from "./fullPos";
 
 export type CigaretteSnapshot = {
   web: CigaretteSurfaceDecision;
@@ -46,9 +46,9 @@ export async function readCigaretteFeed(): Promise<CigaretteSnapshot> {
     const cig = dataset?.cig ?? null;
     // Last-good cig stays on the dataset for its normal cache window.
     // A miss with no saved cig is an error: TV hides, and the website flag stays off.
-    return snapshotFrom(cig, items.length ? items : allItems, live, !live && !cig);
+    return snapshotFrom(cig, items, live, !live && !cig);
   } catch {
-    return snapshotFrom(null, allItems, false, true);
+    return snapshotFrom(null, [], false, true);
   }
 }
 
