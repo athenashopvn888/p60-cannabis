@@ -20,6 +20,32 @@ function slug(s: string) {
   return s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 }
 
+// Verified SETB art only. A reassigned SKU or a different pack name must not inherit the photo.
+const setbPhotos: Readonly<Record<string, string>> = {
+  "flower:316:pink-kush": "/menu-photos/316-85559885.webp",
+  "flower:317:amnesia-mac": "/menu-photos/317-ecc6263d.webp",
+  "flower:318:pink-death-bubba": "/menu-photos/318-acd054b8.webp",
+  "flower:321:blue-dream": "/menu-photos/321-109048f6.webp",
+  "flower:336:super-mario": "/menu-photos/336-08e0bfe2.webp",
+  "flower:366:pink-escobar": "/menu-photos/366-b4b1a2e3.webp",
+  "flower:403:pink-diesel": "/menu-photos/403-932ddac0.webp",
+  "flower:404:reaper-death-pink": "/menu-photos/404-10d46b90.webp",
+  "flower:418:strawberry-coughs": "/menu-photos/418-27029518.webp",
+  "flower:428:pink-skywalker": "/menu-photos/428-270c48f3.webp",
+  "flower:430:platinum-rockstar": "/menu-photos/430-d6d0ce7b.webp",
+  "flower:438:fcking-increadible": "/menu-photos/438-30260d1c.webp",
+  "flower:474:pink-death-star": "/menu-photos/474-1f892df6.webp",
+  "flower:508:pink-star": "/menu-photos/508-d69fd1ee.webp",
+  "flower:509:jedi-pink": "/menu-photos/509-d8926263.webp",
+  "flower:517:pink-rocket-pocket-exotic": "/menu-photos/517-cc75dae2.webp",
+  "flower:521:ghost-train-haze": "/menu-photos/521-47a6f60d.webp",
+  "item:921:mars-rockets-double-infused-prerolls": "/menu-photos/921-cef2fd3b.webp",
+  "item:1019:time-full": "/menu-photos/1019-7838dd88.webp",
+  "item:1025:single-pack-cigarettes": "/menu-photos/1025-c59441da.png",
+  "item:1027:marlboro-lights-gold": "/menu-photos/1027-3038dc58.webp",
+  "item:1064:elf-bar-ice-king-5-30k-puffs-many-flavors-nvape": "/menu-photos/1064-feba2800.webp",
+};
+
 function photo(url?: string | null) {
   return typeof url === "string" && /^https:\/\/(?:pub-eb3e1fe18a43477eabc885cfb791d97c\.r2\.dev\/products|ldt9xshmnjazbavl\.public\.blob\.vercel-storage\.com)\//.test(url) ? url : "";
 }
@@ -44,7 +70,8 @@ export function mapMenu(payload: { storeName: string; items: Row[] }, art: Art[]
     const base: Base = {
       sku, name, slug: paths.has(path) ? path + "-" + sku : path,
       type: old?.type || "", thc: typeof row.thcLabel === "string" ? row.thcLabel : "",
-      image: photo(row.imageUrl) || photo(old?.image) || "/menu-product.svg",
+      image: photo(row.imageUrl) || photo(old?.image)
+        || setbPhotos[[(flower ? "flower" : "item"), sku, slug(name)].join(":")] || "/menu-product.svg",
     };
     const amount = row.priceCents / 100;
     if (!flower) {
