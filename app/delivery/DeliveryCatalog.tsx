@@ -1,5 +1,6 @@
 "use client";
 
+import SodDeliveryScript from "next/script";
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -171,6 +172,8 @@ export default function Catalog({ initialProducts }: { initialProducts?: Deliver
           <h2 id="delivery-steps-title">Web Chat connects you with the P60 dispatcher.</h2>
           <ol><li>Browse the menu and note the product names and weights.</li><li>Open Web Chat and send the dispatcher your choices.</li><li>New customers complete private selfie-with-ID verification in Web Chat.</li><li>The dispatcher confirms availability, delivery details, and next steps.</li></ol>
         </section>
+        <div data-sod-nonflower-menu="P60" />
+        <SodDeliveryScript src="https://milestone-1-demo.vercel.app/delivery-nonflower.js" strategy="afterInteractive" />
       </main>
       <ProductDetailsDrawer product={selectedProduct} storeName="P60 Cannabis" onClose={closeDetails} pricing={selectedProduct?<ProductPricing product={selectedProduct}/>:null}/>
     </div>
